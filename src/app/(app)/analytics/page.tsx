@@ -1,3 +1,6 @@
+"use client";
+
+import React, { useState, useMemo } from 'react';
 import { mockResources } from "@/lib/data";
 import { PageHeader } from "@/components/page-header";
 import {
@@ -9,18 +12,45 @@ import {
 import { BarChart, BookOpen, Clock } from "lucide-react";
 import { CategoryPieChart } from "@/components/analytics/category-pie-chart";
 import { OverviewChart } from "@/components/analytics/overview-chart";
-import { type Resource, type Category } from "@/lib/types";
+import { type Resource, type Category, categories, progressStatuses } from "@/lib/types";
+import { useReactTable, getCoreRowModel, getFilteredRowModel, getFacetedRowModel, getFacetedUniqueValues, type Table } from "@tanstack/react-table";
+import { AiAssistant } from '@/components/dashboard/ai-assistant';
+import { useAuth } from '@/hooks/use-auth';
+import { DataTableFacetedFilter } from '@/components/dashboard/data-table-faceted-filter';
+
+// We need a minimal columns definition for the table to work with filters
+const columns = [
+  { accessorKey: 'category' },
+  { accessorKey: 'progress' }
+];
 
 export default function AnalyticsPage() {
-  const data: Resource[] = mockResources;
+  const { user } = useAuth();
+  const [data, setData] = useState<Resource[]>(mockResources);
 
-  const totalResources = data.length;
-  const totalTimeSpent = data.reduce((acc, curr) => acc + curr.timeSpent, 0);
+  const [columnFilters, setColumnFilters] = React.useState([])
+
+  const table = useReactTable({
+    data,
+    columns,
+    state: {
+      columnFilters,
+    },
+    onColumnFiltersChange: setColumnFilters,
+    getCoreRowModel: getCoreRowModel(),
+    getFilteredRowModel: getFilteredRowModel(),
+    getFacetedRowModel: getFacetedRowModel(),
+    getFacetedUniqueValues: getFacetedUniqueValues(),
+  })
+
+  const filteredData = table.getFilteredRowModel().rows.map(row => row.original);
+
+  const totalResources = filteredData.length;
+  const totalTimeSpent = filteredData.reduce((acc, curr) => acc + curr.timeSpent, 0);
   const timeInHours = (totalTimeSpent / 3600).toFixed(1);
+  const completedResources = filteredData.filter(r => r.progress === 'Completed').length;
 
-  const completedResources = data.filter(r => r.progress === 'Completed').length;
-  
-  const categoryData = data.reduce((acc, resource) => {
+  const categoryData = filteredData.reduce((acc, resource) => {
     const category = resource.category;
     const existing = acc.find(item => item.category === category);
     if(existing) {
@@ -36,14 +66,57 @@ export default function AnalyticsPage() {
     name: item.category,
     total: Math.floor(item.timeSpent / 60) // in minutes
   }));
+  
+  const addResource = (newResource: Omit<Resource, 'id' | 'createdAt' | 'timeSpent'>) => {
+    const resource: Resource = {
+      ...newResource,
+      id: (data.length + 1).toString(),
+      createdAt: new Date().toISOString(),
+      timeSpent: 0,
+    };
+    setData(prev => [resource, ...prev]);
+  };
 
+  const categoryOptions = categories.map(c => ({ label: c, value: c }))
+  const progressOptions = progressStatuses.map(p => ({ label: p, value: p }))
+
+  if (!user) {
+    return null;
+  }
 
   return (
-    <div className="container flex-1 space-y-4">
+    <div className="container flex-1 space-y-4 py-8">
       <PageHeader
         title="Analytics"
         description="Visualize your learning journey and track your progress over time."
       />
+       <Card>
+        <CardHeader>
+            <CardTitle>Filters</CardTitle>
+        </CardHeader>
+        <CardContent className="flex items-center gap-4">
+            <div className="flex items-center gap-2">
+                <h4 className="text-sm font-medium">Category</h4>
+                {table.getColumn("category") && (
+                    <DataTableFacetedFilter
+                        column={table.getColumn("category")}
+                        title="Category"
+                        options={categoryOptions}
+                    />
+                )}
+            </div>
+              <div className="flex items-center gap-2">
+                <h4 className="text-sm font-medium">Progress</h4>
+                {table.getColumn("progress") && (
+                    <DataTableFacetedFilter
+                        column={table.getColumn("progress")}
+                        title="Progress"
+                        options={progressOptions}
+                    />
+                )}
+            </div>
+        </CardContent>
+    </Card>
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
           <Card>
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
@@ -81,7 +154,7 @@ export default function AnalyticsPage() {
             <CardContent>
               <div className="text-2xl font-bold">+{completedResources}</div>
               <p className="text-xs text-muted-foreground">
-                {((completedResources / totalResources) * 100).toFixed(0)}% completion rate
+                {totalResources > 0 ? ((completedResources / totalResources) * 100).toFixed(0) : 0}% completion rate
               </p>
             </CardContent>
           </Card>
@@ -103,6 +176,9 @@ export default function AnalyticsPage() {
                 <CategoryPieChart data={categoryData} />
             </CardContent>
           </Card>
+        </div>
+        <div className="grid gap-4">
+            <AiAssistant onAddResource={addResource} user={user} />
         </div>
     </div>
   );
