@@ -121,8 +121,8 @@ export const columns = (props: RowActionsProps): ColumnDef<Resource>[] => [
             onValueChange={(value) => props.onUpdate({ ...resource, progress: value as Progress })}
           >
             <SelectTrigger className="w-[120px] h-8 text-xs border-0 focus:ring-0 focus:ring-offset-0 shadow-none bg-transparent">
-              <SelectValue asChild>
-                <div>{getProgressIcon(resource.progress)}</div>
+              <SelectValue>
+                {getProgressIcon(resource.progress)}
               </SelectValue>
             </SelectTrigger>
             <SelectContent>
