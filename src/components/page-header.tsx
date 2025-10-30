@@ -15,7 +15,7 @@ export function PageHeader({
 }: PageHeaderProps) {
   return (
     <div
-      className={cn("flex flex-col md:flex-row items-start md:items-center justify-between gap-4 py-8", className)}
+      className={cn("flex flex-col md:flex-row items-start md:items-center justify-between gap-4", className)}
       {...props}
     >
       <div className="grid gap-1">

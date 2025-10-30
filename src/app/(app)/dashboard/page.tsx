@@ -90,7 +90,7 @@ export default function DashboardPage() {
 
   return (
     <div className="container grid lg:grid-cols-[1fr_340px] lg:gap-8 items-start">
-      <div className="py-4 space-y-4">
+      <div className="py-8 space-y-4">
         <PageHeader
           title="Dashboard"
           description="Here's your collection of learning resources. Stay organized and keep learning!"
