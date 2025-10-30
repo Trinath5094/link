@@ -8,10 +8,13 @@ import { PageHeader } from "@/components/page-header";
 import { DataTableToolbar } from "@/components/dashboard/data-table-toolbar";
 import { TimerModal } from "@/components/timer-modal";
 import type { Resource } from "@/lib/types";
+import { AiAssistant } from '@/components/dashboard/ai-assistant';
+import { useAuth } from '@/hooks/use-auth';
 
 export default function DashboardPage() {
   const [data, setData] = useState<Resource[]>(mockResources);
   const [timerResource, setTimerResource] = useState<Resource | null>(null);
+  const { user } = useAuth();
 
   const addResource = (newResource: Omit<Resource, 'id' | 'createdAt' | 'timeSpent'>) => {
     const resource: Resource = {
@@ -54,15 +57,17 @@ export default function DashboardPage() {
     onStartTimer: startTimer,
     onUpdate: updateResource,
     onDelete: deleteResource
-  }), [startTimer, updateResource, deleteResource]);
+  }), []);
 
 
   return (
     <div className="container flex-1 space-y-4">
-      <PageHeader
+       <PageHeader
         title="Dashboard"
         description="Here's your collection of learning resources. Stay organized and keep learning!"
-      />
+      >
+        {user && <AiAssistant onAddResource={addResource} user={user} />}
+      </PageHeader>
       <DataTable
         columns={memoizedColumns}
         data={data}
