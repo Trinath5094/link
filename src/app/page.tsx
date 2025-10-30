@@ -6,10 +6,10 @@ import { useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Logo } from "@/components/icons";
-import { useAuth } from "@/hooks/use-auth";
+import { AuthProvider, useAuth } from "@/hooks/use-auth";
 import { placeholderImages } from "@/lib/placeholder-images.json";
 
-export default function LoginPage() {
+function LoginPageContent() {
   const router = useRouter();
   const { user, login } = useAuth();
 
@@ -70,5 +70,14 @@ export default function LoginPage() {
         <div className="absolute inset-0 bg-gradient-to-t from-background to-transparent to-60%"></div>
       </div>
     </div>
+  );
+}
+
+
+export default function LoginPage() {
+  return (
+    <AuthProvider>
+      <LoginPageContent />
+    </AuthProvider>
   );
 }
