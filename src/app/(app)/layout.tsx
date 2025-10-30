@@ -15,7 +15,7 @@ import { Logo } from "@/components/icons";
 import { MainNav } from "@/components/layout/main-nav";
 import { UserNav } from "@/components/layout/user-nav";
 import { Skeleton } from "@/components/ui/skeleton";
-import { ThemeToggle } from "../theme-toggle";
+import { ThemeToggle } from "@/components/theme-toggle";
 
 function AppShell({ children }: { children: React.ReactNode }) {
   const { user, loading } = useAuth();
