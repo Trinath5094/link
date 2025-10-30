@@ -57,7 +57,7 @@ export default function DashboardPage() {
     onStartTimer: startTimer,
     onUpdate: updateResource,
     onDelete: deleteResource
-  }), []);
+  }), [data]);
 
 
   return (

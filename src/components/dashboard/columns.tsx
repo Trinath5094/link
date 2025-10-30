@@ -38,7 +38,7 @@ const getProgressIcon = (progress: Progress) => {
 const getCategoryIcon = (category: Category) => {
     const categoryStyles: Record<Category, string> = {
         YouTube: "bg-red-100 text-red-800 dark:bg-red-900/50 dark:text-red-300",
-        BlogPost: "bg-blue-100 text-blue-800 dark:bg-blue-900/50 dark:text-blue-300",
+        "Blog Post": "bg-blue-100 text-blue-800 dark:bg-blue-900/50 dark:text-blue-300",
         Tutorial: "bg-green-100 text-green-800 dark:bg-green-900/50 dark:text-green-300",
         PDF: "bg-purple-100 text-purple-800 dark:bg-purple-900/50 dark:text-purple-300",
         Course: "bg-yellow-100 text-yellow-800 dark:bg-yellow-900/50 dark:text-yellow-300",
