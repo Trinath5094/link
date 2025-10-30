@@ -5,16 +5,22 @@ import { DataTable } from "@/components/dashboard/data-table";
 import { columns } from "@/components/dashboard/columns";
 import { mockResources } from "@/lib/data";
 import { PageHeader } from "@/components/page-header";
-import { DataTableToolbar } from "@/components/dashboard/data-table-toolbar";
 import { TimerModal } from "@/components/timer-modal";
 import type { Resource } from "@/lib/types";
-import { AiAssistant } from '@/components/dashboard/ai-assistant';
 import { useAuth } from '@/hooks/use-auth';
+import { DashboardSidebar } from '@/components/dashboard/dashboard-sidebar';
+import { DataTableToolbar } from '@/components/dashboard/data-table-toolbar';
+import { useReactTable, getCoreRowModel, getFilteredRowModel, getPaginationRowModel, getSortedRowModel, getFacetedRowModel, getFacetedUniqueValues } from "@tanstack/react-table";
 
 export default function DashboardPage() {
   const [data, setData] = useState<Resource[]>(mockResources);
   const [timerResource, setTimerResource] = useState<Resource | null>(null);
   const { user } = useAuth();
+  
+  const [rowSelection, setRowSelection] = React.useState({})
+  const [columnVisibility, setColumnVisibility] = React.useState({})
+  const [columnFilters, setColumnFilters] = React.useState([])
+  const [sorting, setSorting] = React.useState([])
 
   const addResource = (newResource: Omit<Resource, 'id' | 'createdAt' | 'timeSpent'>) => {
     const resource: Resource = {
@@ -59,20 +65,46 @@ export default function DashboardPage() {
     onDelete: deleteResource
   }), [data]);
 
+  const table = useReactTable({
+    data,
+    columns: memoizedColumns,
+    state: {
+      sorting,
+      columnVisibility,
+      rowSelection,
+      columnFilters,
+    },
+    enableRowSelection: true,
+    onRowSelectionChange: setRowSelection,
+    onSortingChange: setSorting,
+    onColumnFiltersChange: setColumnFilters,
+    onColumnVisibilityChange: setColumnVisibility,
+    getCoreRowModel: getCoreRowModel(),
+    getFilteredRowModel: getFilteredRowModel(),
+    getPaginationRowModel: getPaginationRowModel(),
+    getSortedRowModel: getSortedRowModel(),
+    getFacetedRowModel: getFacetedRowModel(),
+    getFacetedUniqueValues: getFacetedUniqueValues(),
+  })
+
 
   return (
-    <div className="container flex-1 space-y-4">
-       <PageHeader
-        title="Dashboard"
-        description="Here's your collection of learning resources. Stay organized and keep learning!"
-      >
-        {user && <AiAssistant onAddResource={addResource} user={user} />}
-      </PageHeader>
-      <DataTable
-        columns={memoizedColumns}
-        data={data}
-        toolbar={(table) => <DataTableToolbar table={table} onAddResource={addResource} />}
-      />
+    <div className="container grid lg:grid-cols-[1fr_340px] lg:gap-8 items-start">
+      <div className="py-4 space-y-4">
+        <PageHeader
+          title="Dashboard"
+          description="Here's your collection of learning resources. Stay organized and keep learning!"
+        />
+        <DataTable
+          table={table}
+          columns={memoizedColumns}
+          data={data}
+          toolbar={(table) => <DataTableToolbar table={table} onAddResource={addResource} />}
+        />
+      </div>
+       {user && (
+         <DashboardSidebar table={table} onAddResource={addResource} user={user} />
+       )}
       <TimerModal
         resource={timerResource}
         isOpen={!!timerResource}

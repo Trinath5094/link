@@ -19,6 +19,7 @@ import { findLearningResources } from '@/ai/flows/find-learning-resources';
 import { useToast } from '@/hooks/use-toast';
 import { categories, type Resource } from '@/lib/types';
 import type { Category } from '@/lib/types';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../ui/card';
 
 interface AiAssistantProps {
   onAddResource: (resource: Omit<Resource, 'id' | 'createdAt' | 'timeSpent'>) => void;
@@ -31,7 +32,6 @@ type Message = {
 };
 
 export function AiAssistant({ onAddResource, user }: AiAssistantProps) {
-  const [isOpen, setIsOpen] = useState(false);
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState('');
   const [isLoading, setIsLoading] = useState(false);
@@ -123,20 +123,17 @@ export function AiAssistant({ onAddResource, user }: AiAssistantProps) {
   };
 
   return (
-    <Sheet open={isOpen} onOpenChange={setIsOpen}>
-      <SheetTrigger asChild>
-        <Button>
-          <Sparkles className="mr-2 h-4 w-4" />
-          AI Assistant
-        </Button>
-      </SheetTrigger>
-      <SheetContent className="flex flex-col">
-        <SheetHeader>
-          <SheetTitle>AI Learning Assistant</SheetTitle>
-          <SheetDescription>
-            What do you want to learn about today? I can help you find articles, videos, and tutorials.
-          </SheetDescription>
-        </SheetHeader>
+      <Card>
+        <CardHeader>
+          <CardTitle className='flex items-center gap-2'>
+            <Sparkles className="h-5 w-5 text-primary" />
+            AI Learning Assistant
+          </CardTitle>
+          <CardDescription>
+            What do you want to learn about today?
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="flex flex-col h-[60vh]">
         <div className="flex-1 flex flex-col overflow-hidden">
           <ScrollArea className="flex-1 -mx-6 px-6">
             <div className="space-y-6 pr-4">
@@ -175,20 +172,20 @@ export function AiAssistant({ onAddResource, user }: AiAssistantProps) {
             </div>
           </ScrollArea>
         </div>
-        <SheetFooter className="pt-4">
+        <div className="pt-4">
           <form onSubmit={handleSendMessage} className="flex w-full space-x-2">
             <Input
               value={input}
               onChange={e => setInput(e.target.value)}
-              placeholder="e.g., Learn about React Suspense"
+              placeholder="e.g., Learn React Suspense"
               disabled={isLoading}
             />
             <Button type="submit" disabled={isLoading || !input.trim()}>
                 <Send className="h-4 w-4"/>
             </Button>
           </form>
-        </SheetFooter>
-      </SheetContent>
-    </Sheet>
+        </div>
+        </CardContent>
+      </Card>
   );
 }

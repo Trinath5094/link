@@ -5,9 +5,7 @@ import type { Table } from "@tanstack/react-table"
 
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
-import { DataTableFacetedFilter } from "./data-table-faceted-filter"
 import { AddResourceDialog } from "./add-resource-dialog"
-import { categories, progressStatuses } from "@/lib/types"
 
 interface DataTableToolbarProps<TData> {
   table: Table<TData>
@@ -20,9 +18,6 @@ export function DataTableToolbar<TData>({
 }: DataTableToolbarProps<TData>) {
   const isFiltered = table.getState().columnFilters.length > 0
 
-  const categoryOptions = categories.map(c => ({ label: c, value: c }))
-  const progressOptions = progressStatuses.map(p => ({ label: p, value: p }))
-
   return (
     <div className="flex items-center justify-between">
       <div className="flex flex-1 items-center space-x-2">
@@ -34,20 +29,6 @@ export function DataTableToolbar<TData>({
           }
           className="h-8 w-[150px] lg:w-[250px]"
         />
-        {table.getColumn("category") && (
-          <DataTableFacetedFilter
-            column={table.getColumn("category")}
-            title="Category"
-            options={categoryOptions}
-          />
-        )}
-        {table.getColumn("progress") && (
-          <DataTableFacetedFilter
-            column={table.getColumn("progress")}
-            title="Progress"
-            options={progressOptions}
-          />
-        )}
         {isFiltered && (
           <Button
             variant="ghost"
